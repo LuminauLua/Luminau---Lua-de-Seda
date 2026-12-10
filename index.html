@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Luminau — A Lua de Seda v55</title>
+<title>Luminau — A Lua de Seda v56</title>
 <style>
 :root{--bg:#050810;--fg:#e6fffb;--ac:#3fb8a5;--dk:#1b5f63;--gold:#ffd84a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -4929,6 +4929,75 @@ addEventListener('load',()=>{setTimeout(refit,150);setTimeout(refit,700)});
 if(curOv==='title')deco();
 })()}catch(er){console.error('v54',er)}
 
+</script>
+<style id="adapt56">
+/* ===== v56: tela adaptável (celular, tablet, PC, ultrawide) ===== */
+#wrap{box-sizing:border-box!important;width:var(--W,min(100vw,720px))!important;padding:0!important;border:0!important;border-radius:8px;flex:none;max-width:none!important}
+canvas#c{width:100%;height:auto}
+#fsb{display:none;position:absolute;top:10px;right:56px;width:38px;height:38px;opacity:.9;border-radius:10px;z-index:6}
+#fsb svg{width:16px;height:16px}
+/* PC / mouse + teclado: canvas ocupa a janela toda, sem botões de toque */
+body.m-desk #pad{display:none!important}
+body.m-desk #fsb{display:flex}
+body.m-desk #wrap{box-shadow:0 0 0 1px rgba(127,227,210,.25),0 0 46px rgba(63,184,165,.22),0 12px 44px rgba(0,0,0,.65)}
+body.m-desk canvas#c{border-radius:6px}
+body.m-fs #wrap{box-shadow:none;border-radius:0}
+body.m-fs canvas#c{border-radius:0}
+/* Celular / tablet deitado: botões nas bordas da tela, canvas no centro */
+body.m-land #pad{position:fixed!important;left:var(--sl,0px);right:var(--sr,0px);bottom:max(8px,env(safe-area-inset-bottom,0px));padding:0 max(14px,var(--sl,0px))!important;pointer-events:none;z-index:8}
+body.m-land #pad .dp,body.m-land #pad .ac{pointer-events:auto}
+body.m-land .cb{opacity:.82}
+/* Celular em pé: canvas em cima, botões embaixo */
+body.m-port #pad{position:relative!important;padding:12px 16px 6px!important}
+</style>
+<script>
+/* ===== v56: layout adaptável — o canvas se ajusta ao tamanho/proporção da tela e ao tipo de aparelho ===== */
+(function(){try{
+const RA=192/104,root=document.documentElement,wrap=document.getElementById('wrap'),pad=document.getElementById('pad'),body=document.body;
+const pr=document.createElement('div');
+pr.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+body.appendChild(pr);
+const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+let lastMode='',lastW=0,lastS=0;
+function adapt(){
+ const vw=root.clientWidth||innerWidth,vh=innerHeight,cs=getComputedStyle(pr);
+ const sl=parseFloat(cs.paddingLeft)||0,sr=parseFloat(cs.paddingRight)||0;
+ const touch=matchMedia('(any-pointer:coarse)').matches,fs=isFS();
+ const aw=vw-sl-sr;
+ const mode=!touch?'desk':(vw>vh?'land':'port');
+ if(mode!==lastMode){body.classList.remove('m-desk','m-land','m-port');body.classList.add('m-'+mode);lastMode=mode}
+ body.classList.toggle('m-fs',fs);
+ let W;
+ if(mode==='desk'){const g=fs?0:Math.round(Math.min(vw,vh)*.02);W=Math.min(aw-2*g,(vh-2*g)*RA)}
+ else if(mode==='land'){W=Math.min(aw,vh*RA)}
+ else{const ph=pad.offsetHeight||150;W=Math.min(aw,(vh-ph-12)*RA)}
+ W=Math.max(160,Math.floor(W));
+ const d=window.devicePixelRatio||1,s=Math.max(1,Math.min(10,Math.round(W*d/192)));
+ wrap.style.setProperty('--W',W+'px');
+ c.style.width=W+'px';c.style.height=Math.round(W/RA)+'px';
+ if(s!==S||c.width!==192*s){S=s;c.width=192*s;c.height=104*s}
+ /* em retrato, o botão de pad pode mudar de altura depois da 1ª medida */
+ if(mode==='port'&&W!==lastW){lastW=W;requestAnimationFrame(()=>{const ph=pad.offsetHeight||150,W2=Math.max(160,Math.floor(Math.min(aw,(vh-ph-12)*RA)));if(W2!==W){wrap.style.setProperty('--W',W2+'px');c.style.width=W2+'px';c.style.height=Math.round(W2/RA)+'px'}})}
+}
+/* substitui o fit() antigo (que travava a largura em 720px) */
+try{removeEventListener('resize',fit)}catch(e){}
+fit=adapt;
+addEventListener('resize',adapt);
+addEventListener('orientationchange',()=>{[60,250,700].forEach(t=>setTimeout(adapt,t))});
+if(window.visualViewport)visualViewport.addEventListener('resize',adapt);
+document.addEventListener('fullscreenchange',()=>setTimeout(adapt,50));
+document.addEventListener('webkitfullscreenchange',()=>setTimeout(adapt,50));
+try{matchMedia('(any-pointer:coarse)').addEventListener('change',adapt)}catch(e){}
+/* botão de tela cheia (só no PC) */
+if(document.fullscreenEnabled||document.webkitFullscreenEnabled){
+ const b=document.createElement('span');b.className='cb';b.id='fsb';b.title='Tela cheia';
+ b.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" shape-rendering="crispEdges"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>';
+ wrap.appendChild(b);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();try{if(isFS()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const el=root;(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}}catch(er){}});
+}
+adapt();setTimeout(adapt,100);setTimeout(adapt,600);
+addEventListener('load',()=>{adapt();setTimeout(adapt,300)});
+}catch(er){console.error('v56 adapt',er)}})();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body></html>
