@@ -4484,10 +4484,10 @@ try{for(let i=0;i<NM.length;i++)if(/Cervo Dourado/.test(NM[i]))NM[i]='BOSS: Serp
 try{if(typeof PRN==='object'&&PRN.J)PRN.J='Serpente Solar'}catch(er){}
 NB.J=e=>{e.t++;const rg=rg0(e),dx=px+3-(e.x+e.w/2);
  if(rg&&!e.enr){e.enr=1;msg='A Serpente Solar despertou! Suas escamas ardem!';mt=110;shake=6;burst(e.x+e.w/2,e.y+8,30,'#ff9a2a','#fff',3);sfx('portal')}
- e.sph=(e.sph||0)+(e.st==='idle'?.22:.34);
+ e.sph=(e.sph||0)+(e.st==='idle'?(e.mv?.5:.22):.34);
  if(e.st==='idle'){e.so={};e.d=dx>0?1:-1;const dist=Math.abs(dx);if(!e.wd||e.t%90===0)e.wd=40+rnd()*36;
   let v=0;if(dist>e.wd+10)v=e.d*(rg?.9:.65);else if(dist<e.wd-12)v=-e.d*(rg?.8:.55);
-  e.x+=v;e.y=e.gy;
+  e.x+=v;e.y=e.gy;e.mv=v!==0?1:0;
   if(e.t>(rg?38:56)){const pool=rg?[0,1,2,3,4,5,6]:[0,1,2,3,4,5];let k;do{k=pool[Math.floor(rnd()*pool.length)]}while(k===e.lk&&pool.length>1);if(Math.abs(dx)<26&&rnd()<.5)k=rnd()<.5?5:0;e.lk=k;e.st=''+k;e.t=0}}
  else if(NA['J'+e.st]){if(NA['J'+e.st](e)){e.st='idle';e.t=0;e.so={};e.y=e.gy}}
  else{e.st='idle';e.t=0}
@@ -4509,7 +4509,7 @@ DR.J=(e,i,w2)=>{boss22pre(e);const st=e.st,t=e.t,o=boss22off(e),f=e.d<0?-1:1,cx=
  if(st==='3'&&t<56&&t>12){const r=(t-12)*1.3;x.globalAlpha=.5;x.fillStyle='rgba(255,200,80,1)';for(let a=0;a<TAU;a+=.2)x.fillRect(Math.round(cx+cos(a)*r),Math.round(by-2+sin(a)*r*.18),1,1);x.globalAlpha=1}
  /* corpo */
  const so=e.so||{},ph=Math.floor(((e.sph||0)%12+12)%12),rate=so.up===2?1:0;
- const po={ph,mo:so.mo||0,eye:so.eye||(rg0(e)?1:0),up:so.up||0,gl:so.gl||(rg0(e)?1:0),ex:so.ex||0,lean:Math.round((so.lean||0)),bl:(tick%200)<7?1:0,cr:so.cr||0,am:st==='idle'?1:1.5};
+ const sn=st==='idle'&&e.mv;const po={ph,mo:so.mo||0,eye:so.eye||(rg0(e)?1:0),up:so.up||0,gl:so.gl||(rg0(e)?1:0),ex:so.ex||0,lean:Math.round((so.lean||0))+(sn?e.d*-1:0),bl:(tick%200)<7?1:0,cr:(so.cr||0)+(sn?1:0),am:sn?2.6:(st==='idle'?1:1.5)};
  x.save();x.translate(o[0],o[1]);
  sp2(gM5('ser51',serpG,po),cx-26+(e.d<0?0:0),by-H+1+Math.round(sin(tick/17)*.6),e.d>0,w2,1,'J');
  x.restore();
@@ -4553,8 +4553,7 @@ spr=function(a,X0,Y0,fl,wh){
 };
 const _cd=catDraw;let lgT=-99;
 catDraw=function(fr){
- if(gnd)lgT=tick;SLW=((gnd||tick-lgT<6)&&Math.abs(vy)<.8&&Math.abs(vx)>.05&&dashT<=0)?1:0;
- if(SLW&&tick%4===0)parts.push([px+3-face*8,py+h-1,-face*.15,-.04,10,Pl.h,1]);
+ if(gnd)lgT=tick;SLW=0; /* andar de cobra removido do gato: agora é da Serpente Solar */
  try{_cd(fr)}finally{SLW=0}
 };
 
