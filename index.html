@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Luminau — A Lua de Seda v56</title>
+<title>Luminau — A Lua de Seda v57</title>
 <style>
 :root{--bg:#050810;--fg:#e6fffb;--ac:#3fb8a5;--dk:#1b5f63;--gold:#ffd84a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -238,7 +238,7 @@ canvas#c{box-shadow:0 0 0 1px rgba(127,227,210,.25),0 6px 22px rgba(0,0,0,.6)}
 <span class="cb" id="bj" title="Pular"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" shape-rendering="crispEdges"><path d="M2 11l6-7 6 7"/></svg></span>
 <span class="cb" id="bi">INTERAGIR [E]</span></div></div></div>
 <div id="ov"></div><button id="pracBoss">☠ SPAWNAR BOSS</button>
-<script>
+<script>var MCL=0;
 (function(){try{const t=document.createElement('canvas').getContext('2d');t.fillStyle='#000000';t.fillStyle='#ff000080';if(t.fillStyle!=='#000000')return;const P=CanvasRenderingContext2D.prototype,cache={};const conv=v=>{if(typeof v==='string'&&v.length===9&&v.charCodeAt(0)===35){let r=cache[v];if(!r)r=cache[v]='rgba('+parseInt(v.substr(1,2),16)+','+parseInt(v.substr(3,2),16)+','+parseInt(v.substr(5,2),16)+','+(parseInt(v.substr(7,2),16)/255).toFixed(3)+')';return r}return v};['fillStyle','strokeStyle','shadowColor'].forEach(k=>{const d=Object.getOwnPropertyDescriptor(P,k);if(d&&d.set)Object.defineProperty(P,k,{get:d.get,set(v){d.set.call(this,conv(v))},configurable:true})})}catch(e){}})();
 
 const $=id=>document.getElementById(id),c=$('c'),X=c.getContext('2d');
@@ -1791,7 +1791,7 @@ if(!inCastle){const cl=clr();if(cl&&!pOpen&&en.length&&hasE){msg='O portal se ab
 if(parryT>0)parryT--;
 if(parryCd>0)parryCd--;
 
-const L=kd('left')||TC.l,R=kd('right')||TC.r,J=kd('jump')||TC.j,A=kd('attack')||TC.a,SS=kd('special')||TC.s,DSH=kd('dash')||TC.d;
+const L=kd('left')||TC.l,R=kd('right')||TC.r,J=kd('jump')||TC.j,A=kd('attack')||TC.a||(MCL>0&&MCL--),SS=kd('special')||TC.s,DSH=kd('dash')||TC.d;
 if(A&&!pa&&cd<=0){ad=aim();atk=14;cd=ST.cd;hitId++;sw^=1;sfx('slash')}pa=A;if(cd>0)cd--;if(atk>0)atk--;
 
 if(dashCd>0)dashCd--;
@@ -5156,6 +5156,17 @@ cvs.addEventListener('pointerdown',e=>{
 /* 2) com o dedo, o rebater usa a direção atual do personagem; com mouse, mira no cursor */
 try{if(typeof doClickParry==='function'&&!doClickParry.__fx){const _p=doClickParry;doClickParry=function(cx,cy){if(lastPT==='touch')return _p.call(this);return _p.apply(this,arguments)};doClickParry.__fx=1}}catch(e){}
 }catch(er){console.error('v56 click',er)}})();
+
+/* ===== v57: clique do mouse também ATACA (além de rebater projéteis) ===== */
+try{(function(){const cv=document.getElementById('c');
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;if(e.button!==undefined&&e.button!==0)return;if(st==='play'&&!DLG&&!CUT)MCL=9},{capture:true});
+cv.addEventListener('contextmenu',e=>e.preventDefault())})()}catch(er){console.error('v57 click',er)}
+
+/* ===== v57: Hardcore — luta de Boss sem morte instantânea ===== */
+try{(function(){const _o=ouch,_d=dead,_l=load;let guard=0,h0=0;
+ouch=function(n,env){h0=hp;guard=1;try{return _o(n,env)}finally{guard=0}};
+dead=function(){if(HC&&guard&&h0>=hpM()*.85&&st==='play'&&en.some(q=>q.boss&&q.hp>0)){hp=1;inv=Math.max(inv,110);hs=4;shake=7;msg='Por um fio! (a 1ª pancada de vida cheia não mata)';mt=120;sfx('hit');return}_d()};
+load=function(n,b){const r=_l(n,b);try{if(HC&&typeof n==='number'&&LV[n]&&LV[n].boss)inv=Math.max(inv,150)}catch(e){}return r}})()}catch(er){console.error('v57 hc',er)}
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body></html>
